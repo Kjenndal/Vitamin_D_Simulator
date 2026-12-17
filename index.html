@@ -264,17 +264,32 @@ function initChart() {
             }]
         },
         options: {
-            scales: {
-                y: {
-                    min: 0,
-                    max: 200,
-                    ticks: {
-                        stepSize: 10,
-                        autoSkip: false
+    plugins: {
+        tooltip: {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const index = tooltipItems[0].dataIndex;
+
+                    if (index === 0) {
+                        return document.getElementById('startDate').value;
                     }
+
+                    return history[index - 1].date;
                 }
             }
-        },
+        }
+    },
+    scales: {
+        y: {
+            min: 0,
+            max: 100,
+            ticks: {
+                stepSize: 5,
+                autoSkip: false
+            }
+        }
+    }
+},
         plugins: [versorgungsbereiche]
     });
 }
