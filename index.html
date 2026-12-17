@@ -171,29 +171,49 @@ function initChart() {
             if (!chartArea) return;
 
             const bereiche = [
-                {
-                    min: 0,
-                    max: 30,
-                    farbe: 'rgba(255, 193, 7, 0.20)',
-                    textfarbe: '#8a6200',
-                    text: 'Mangelbereich'
-                },
-                {
-                    min: 60,
-                    max: 100,
-                    farbe: 'rgba(76, 175, 80, 0.18)',
-                    textfarbe: '#2e7d32',
-                    text: 'Gute Vitamin D-Versorgung'
-                },
-                {
-                    min: 100,
-                    max: 200,
-                    farbe: 'rgba(244, 67, 54, 0.16)',
-                    textfarbe: '#b71c1c',
-                    text: 'Überversorgung'
-                }
-            ];
-
+    {
+        min: 0,
+        max: 20,
+        farbe: 'rgba(139, 0, 0, 0.30)',
+        textfarbe: '#690000',
+        text: 'Schwerer Mangel'
+    },
+    {
+        min: 20,
+        max: 30,
+        farbe: 'rgba(244, 67, 54, 0.25)',
+        textfarbe: '#a00000',
+        text: 'Geschwächte Immunabwehr'
+    },
+    {
+        min: 30,
+        max: 40,
+        farbe: 'rgba(255, 152, 0, 0.25)',
+        textfarbe: '#8a4b00',
+        text: 'Minimum'
+    },
+    {
+        min: 40,
+        max: 60,
+        farbe: 'rgba(255, 235, 59, 0.30)',
+        textfarbe: '#665500',
+        text: 'Mindest-Zielspiegel'
+    },
+    {
+        min: 60,
+        max: 100,
+        farbe: 'rgba(76, 175, 80, 0.18)',
+        textfarbe: '#2e7d32',
+        text: 'Optimale Versorgung'
+    },
+    {
+        min: 100,
+        max: 200,
+        farbe: 'rgba(244, 67, 54, 0.25)',
+        textfarbe: '#a00000',
+        text: 'Überversorgung – potenziell toxisch'
+    }
+];
             ctx.save();
 
             bereiche.forEach(bereich => {
