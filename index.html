@@ -2,10 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vitamin D Simulator</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -166,13 +163,101 @@ let history = [];
 let chart;
 
 function initChart() {
+    const versorgungsbereiche = {
+        id: 'versorgungsbereiche',
+
+        beforeDatasetsDraw(chart) {
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea) return;
+
+            const bereiche = [
+                {
+                    min: 0,
+                    max: 30,
+                    farbe: 'rgba(255, 193, 7, 0.20)',
+                    textfarbe: '#8a6200',
+                    text: 'Mangelbereich'
+                },
+                {
+                    min: 60,
+                    max: 100,
+                    farbe: 'rgba(76, 175, 80, 0.18)',
+                    textfarbe: '#2e7d32',
+                    text: 'Gute Vitamin D-Versorgung'
+                },
+                {
+                    min: 100,
+                    max: 200,
+                    farbe: 'rgba(244, 67, 54, 0.16)',
+                    textfarbe: '#b71c1c',
+                    text: 'Überversorgung'
+                }
+            ];
+
+            ctx.save();
+
+            bereiche.forEach(bereich => {
+                // Nur den sichtbaren Teil des Bereichs zeichnen
+                if (bereich.min >= scales.y.max || bereich.max <= scales.y.min) return;
+
+                const oben = scales.y.getPixelForValue(
+                    Math.min(bereich.max, scales.y.max)
+                );
+                const unten = scales.y.getPixelForValue(
+                    Math.max(bereich.min, scales.y.min)
+                );
+
+                ctx.fillStyle = bereich.farbe;
+                ctx.fillRect(
+                    chartArea.left,
+                    oben,
+                    chartArea.right - chartArea.left,
+                    unten - oben
+                );
+
+                ctx.fillStyle = bereich.textfarbe;
+                ctx.font = 'bold 13px Arial';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.fillText(
+                    bereich.text,
+                    chartArea.right - 8,
+                    oben + 8,
+                    chartArea.right - chartArea.left - 16
+                );
+            });
+
+            ctx.restore();
+        }
+    };
+
     chart = new Chart(document.getElementById('myChart'), {
         type: 'line',
-        data: { labels: [], datasets: [{ label: 'Vitamin D (ng/ml)', data: [], borderColor: '#0066cc', tension: 0.3, pointRadius: 5 }] },
-        options: { scales: { y: { beginAtZero: true } }}
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Vitamin D (ng/ml)',
+                data: [],
+                borderColor: '#0066cc',
+                tension: 0.1,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    min: 0,
+                    max: 200,
+                    ticks: {
+                        stepSize: 10,
+                        autoSkip: false
+                    }
+                }
+            }
+        },
+        plugins: [versorgungsbereiche]
     });
 }
-
 function refresh() {
     const tbody = document.querySelector('#dataTable tbody');
     tbody.innerHTML = '';
@@ -208,6 +293,9 @@ function refresh() {
 
     chart.data.labels = ['Start'].concat(history.map(e => `W${e.week}`));
     chart.data.datasets[0].data = [startLevel].concat(history.map(e => e.level));
+    const ueber100 = startLevel > 100 || history.some(e => e.level > 100);
+    chart.options.scales.y.max = ueber100 ? 200 : 100;
+    chart.options.scales.y.ticks.stepSize = ueber100 ? 10 : 5;
     chart.update();
 }
 
@@ -361,7 +449,7 @@ function showDocumentation() {
         <h2>5. Sonnenbäder im Verlauf</h2>
         <p>Das Feld „Sonnenbäder/Woche“ in der Erhaltungsphase gilt automatisch von <strong>April bis September</strong>. Von <strong>Oktober bis März</strong> wird 0 eingetragen. Der Monat kommt vom Datum am Ende der Woche. Einzelne Wochen können in der Tabelle überschrieben werden. 0 IE Tagesdosis ist überall erlaubt.</p>
 
-        <h2>6. Welche Zahl eintragen?</h2>
+        <h2>6. Welche Zahl eintragen? Definition nach von Helden</h2>
         <p><strong>1,0</strong> ist ein vollwertiges Sonnenbad an einem Tag. Pro Tag höchstens 1,0, also maximal <strong>7,0 pro Woche</strong>.</p>
         <p>Ein volles Sonnenbad gilt nur bei:</p>
         <ul>
@@ -380,7 +468,8 @@ function showDocumentation() {
         </ul>
 
         <h2>7. Bekleidung und freie Hautfläche</h2>
-        
+        <p>Von Helden veröffentlicht keine Liste wie „Bikini = 0,8“. Maßgeblich ist die Prozentzahl der unbedeckten, unecremten Haut (Strip-Animation auf VitaminDSpiegel.de):</p>
+        <ul>
             <li>ca. 10 % – nur Gesicht und Schultern</li>
             <li>ca. 20 % – wenig freie Haut / Spaziergang</li>
             <li>ca. 30 % – nur Unterarme frei</li>
@@ -409,6 +498,7 @@ function showDocumentation() {
             <li>Steady-State: Näherung über 200 Wochen mit konstanter Dosis und konstanter Sonne</li>
         </ul>
 
+        <p><strong>Quelle:</strong> Original-Algorithmus und Sonnendefinition von Dr. med. Raimund von Helden (vitamindservice.de/simulator, vitamindservice.de/SONNENBADEN, VitaminDSpiegel.de)</p>
     `;
     document.getElementById('modal').style.display = 'block';
     MathJax.typesetClear();
